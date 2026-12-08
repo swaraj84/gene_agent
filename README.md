@@ -10,7 +10,7 @@ A Streamlit dashboard for fast therapeutic-target profiling. Type a gene symbol 
 
 An optional LLM (via the Groq API) then writes a plain-English summary that is grounded in the retrieved data only.
 
-![Mechanistic Insight tab for ERBB2: pathway → disease → drug Sankey and therapeutic network](assets/dashboard.png)
+![Target Profile tab for ERBB2: key metrics and the AI target narrative](assets/target_profile.png)
 
 > Research prototype. Outputs summarise public databases and are not clinical advice.
 
@@ -79,7 +79,24 @@ issues or screenshots. If a key leaks, delete it in the Groq console and create 
 |---|---|---|
 | `GROQ_API_KEY` | No | Groq key for the AI narrative (see above) |
 | `GROQ_MODEL` | No | Groq model ID. Default `openai/gpt-oss-120b` |
-| `DEMO_PASSWORD` | No | Password asked for on a login screen. Delete the line to turn the login screen off |
+| `DEMO_PASSWORD` | No | Turns on a login screen. Off by default (see "Login password") |
+
+---
+
+## Login password
+
+There is **no built-in password**. You choose it, and by default it's off, so the dashboard opens straight away on
+your own machine.
+
+To turn the login screen on, which you should do before sharing the app publicly:
+
+1. In `.env`, add or uncomment a line with a password of your choice, e.g. `DEMO_PASSWORD=choose_a_password`.
+2. Restart Streamlit (or `./stop_demo.sh` then `./start_demo.sh`).
+3. Give the password to your visitors. Each browser session asks for it once.
+
+To change it, edit the line and restart. To turn it off again, delete or comment out the line.
+
+The password lives only in your `.env`, which git ignores. It is a simple gate for demos, not user accounts.
 
 ---
 
@@ -90,7 +107,8 @@ issues or screenshots. If a key leaks, delete it in the Groq console and create 
 
 - Requires [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).
 - Uses the `python` of the active environment. To use another one: `PYTHON=/path/to/python ./start_demo.sh`.
-- Anyone with the URL can reach the app, and they use your `.env` Groq key. Set `DEMO_PASSWORD` before sharing.
+- Anyone with the URL can reach the app, and their AI requests use your `.env` Groq key. **Set `DEMO_PASSWORD`
+  first** (see "Login password"). The script warns you if it isn't set.
 
 ---
 
@@ -140,7 +158,7 @@ gene_agent/
 ├── ingestion/             Knowledge-graph builders
 ├── setup/                 Download / precompute / validate scripts
 ├── tests/stress_kg.py     Regression checks for the KG and chains
-├── assets/                README screenshot
+├── assets/                README screenshots
 └── data/                  Not in git; data/archive/ holds old builds
 ```
 
@@ -154,6 +172,10 @@ gene_agent/
 | Biology | Reactome pathways, LINCS knockdown signature and enrichment |
 | Mechanistic Insight | Pathway → disease → drug chains (Sankey, table, network), integrated AI analysis |
 | How It Works | Pipeline diagram |
+
+**Mechanistic Insight** for ERBB2: pathway → disease → drug chains as a Sankey diagram and a therapeutic network.
+
+![Mechanistic Insight tab for ERBB2: pathway → disease → drug Sankey and therapeutic network](assets/mechanistic_insight.png)
 
 ---
 

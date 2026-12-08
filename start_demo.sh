@@ -20,6 +20,13 @@ fi
 
 cd "$SCRIPT_DIR"
 
+# ── Warn if the public demo would have no login screen ─────────────────────────
+# app.py reads DEMO_PASSWORD from the environment or from .env.
+if [ -z "${DEMO_PASSWORD:-}" ] && ! grep -qE '^[[:space:]]*DEMO_PASSWORD=.+' .env 2>/dev/null; then
+    echo "WARNING: DEMO_PASSWORD is not set, so anyone with the tunnel URL can use the app"
+    echo "         (and your Groq key). Add DEMO_PASSWORD=... to .env to require a password."
+fi
+
 # ── Start Streamlit ────────────────────────────────────────────────────────────
 echo "Starting Streamlit..."
 "$PYTHON" -m streamlit run app.py \
