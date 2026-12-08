@@ -1,48 +1,96 @@
 # Gene Target Intelligence Agent
 
-A local Streamlit dashboard for fast therapeutic-target profiling. Enter a gene symbol or a common alias
-(e.g. `EGFR`, `cMyc`, `AAT`) and it assembles a dossier covering:
-- disease associations and the drug landscape;
-- tissue and cell-type expression;
-- pathways and LINCS knockdown signatures;
+A Streamlit dashboard for fast therapeutic-target profiling. Type a gene symbol or a common alias (e.g. `EGFR`,
+`cMyc`, `AAT`) and it builds a target dossier from public data:
+
+- disease associations and the drug landscape (Open Targets, DGIdb, ChEMBL);
+- tissue and cell-type expression (GTEx, Human Protein Atlas);
+- pathways and LINCS knockdown signatures (Reactome, LINCS L1000, Enrichr);
 - **Gene → Pathway → Disease ← Drug** chains from a local knowledge graph.
 
-A Groq-hosted LLM then writes a narrative that uses only the retrieved data.
+An optional LLM (via the Groq API) then writes a plain-English summary that is grounded in the retrieved data only.
 
-All commands below run from this folder (`gene_agent/`).
+![Mechanistic Insight tab for ERBB2: pathway → disease → drug Sankey and therapeutic network](assets/dashboard.png)
+
+> Research prototype. Outputs summarise public databases and are not clinical advice.
 
 ---
 
 ## Quick start
 
+Run all commands from the folder that contains `app.py`.
+
 ```bash
-# 1. Environment (first time)
+# 1. Get the code and create the environment (first time only)
+git clone https://github.com/swaraj84/gene_agent.git
+cd gene_agent
 conda env create -f environment.yml
 conda activate gene_agent
 
-# 2. Credentials
-cp .env.example .env        # then set GROQ_API_KEY, GROQ_MODEL and DEMO_PASSWORD
+# 2. Settings: copy the template, then edit .env (see "AI narrative: Groq API key" below)
+cp .env.example .env
 
-# 3. Data: see "Building the data" (data/ is not in git, about 2 GB)
+# 3. Data: build data/ once (about 2 GB, not in git). See "Building the data"
 
-# 4. Run
+# 4. Run, then open http://localhost:8501
 streamlit run app.py --server.port 8501
 ```
 
-To share the dashboard as a temporary public demo through a Cloudflare tunnel, run `./start_demo.sh`. It prints a
-new `trycloudflare.com` URL each time. Stop it with `./stop_demo.sh`. It needs
-[`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) and runs the
-`python` of the active environment; set `PYTHON=/path/to/python` to use a different one.
+The dashboard also calls public web APIs (Open Targets, MyGene.info, LINCS, Enrichr), so it needs internet access.
 
-### `.env` settings
+---
 
-| Variable | Purpose |
-|---|---|
-| `GROQ_API_KEY` | Server key for the AI narrative (free at [console.groq.com](https://console.groq.com)). A key pasted in the sidebar is used for that browser session only |
-| `GROQ_MODEL` | Groq model ID. Default `openai/gpt-oss-120b`; `openai/gpt-oss-20b` is faster |
-| `DEMO_PASSWORD` | Login password. Remove the line to turn off the login screen |
+## AI narrative: Groq API key
 
-`.env` is git-ignored. Never commit keys.
+The AI text is optional. **Without a key everything else works**: charts, tables and chains are unchanged, and the
+AI panels show a short rule-based summary with the note *"Add a Groq API key in the sidebar to enable AI
+narrative."*
+
+**1. Get a key (free).** Sign in at [console.groq.com](https://console.groq.com), open **API Keys**, click
+**Create API Key** and copy it straight away (it starts with `gsk_`).
+
+**2. Give it to the dashboard.** Use one of these two options:
+
+| Option | How | Who it serves |
+|---|---|---|
+| **A. `.env` file** (recommended) | Put `GROQ_API_KEY=gsk_...` in `.env` and restart Streamlit | Every visitor to this dashboard. The key stays on the server |
+| **B. Sidebar** | Open **⚙️ Settings & Status** in the sidebar and paste the key into the password box | Your browser session only. Not written to disk; gone when the tab closes |
+
+A key in the sidebar overrides the `.env` key for that session. When a key is active, the sidebar shows **"AI
+synthesis active"**. With a `.env` key, the sidebar box reads "Using server key" and never shows the key.
+
+**3. Where AI text appears.**
+- **Target Profile** tab: executive summary.
+- **Mechanistic Insight** tab: integrated analysis of the chains, network and knockdown data.
+
+**What is sent to Groq.** Only a trimmed summary of the public data shown on screen: the top 5 diseases,
+5 drugs, 10 pathways and 5 perturbation signatures (limits in `config.py`). Nothing else leaves your machine.
+
+**Model.** `GROQ_MODEL` in `.env` picks the model. The default is `openai/gpt-oss-120b`; `openai/gpt-oss-20b` is
+faster. Groq retires models from time to time. If the AI panel says *"Groq model '…' is not available"*, choose a
+current model from [console.groq.com/docs/models](https://console.groq.com/docs/models).
+
+**Keep the key private.** `.env` is git-ignored, so `git add` never picks it up. Don't paste the key into code,
+issues or screenshots. If a key leaks, delete it in the Groq console and create a new one.
+
+### All `.env` settings
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | No | Groq key for the AI narrative (see above) |
+| `GROQ_MODEL` | No | Groq model ID. Default `openai/gpt-oss-120b` |
+| `DEMO_PASSWORD` | No | Password asked for on a login screen. Delete the line to turn the login screen off |
+
+---
+
+## Sharing a temporary demo
+
+`./start_demo.sh` starts the dashboard and opens a Cloudflare quick tunnel. It prints a public
+`https://….trycloudflare.com` URL, which is new on each start. `./stop_demo.sh` stops both.
+
+- Requires [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).
+- Uses the `python` of the active environment. To use another one: `PYTHON=/path/to/python ./start_demo.sh`.
+- Anyone with the URL can reach the app, and they use your `.env` Groq key. Set `DEMO_PASSWORD` before sharing.
 
 ---
 
@@ -92,7 +140,7 @@ gene_agent/
 ├── ingestion/             Knowledge-graph builders
 ├── setup/                 Download / precompute / validate scripts
 ├── tests/stress_kg.py     Regression checks for the KG and chains
-├── archive/               Retired code (see archive/README.md)
+├── assets/                README screenshot
 └── data/                  Not in git; data/archive/ holds old builds
 ```
 
@@ -154,7 +202,9 @@ gene_agent/
 | Symptom | Cause / fix |
 |---|---|
 | AI panel says *"Groq model '…' is not available"* | Groq retired the model. Pick a current one from [console.groq.com/docs/models](https://console.groq.com/docs/models), set `GROQ_MODEL` in `.env` and restart |
-| AI panel says *"Invalid API key"* | Replace `GROQ_API_KEY` in `.env`, or paste a key in the sidebar (⚙️ Settings & Status) |
+| AI panel says *"Invalid API key"* | The key was mistyped or deleted. Create a new one at console.groq.com, put it in `.env` and restart, or paste it in the sidebar (⚙️ Settings & Status) |
+| AI panel says *"Rate limit reached"* | Free-tier limit hit. Wait the time shown and try again |
+| Sidebar says *"Add a Groq API key…"* | No key found. Check that `.env` sits next to `app.py`, the line reads `GROQ_API_KEY=gsk_...`, and Streamlit was restarted |
 | *"KG not built"* in the sidebar | `data/edges.parquet` is missing; run the build steps above |
 | Results differ from a colleague's | Check that you both built `data/` from the same Open Targets release |
 
@@ -164,3 +214,7 @@ gene_agent/
   pin Streamlit at 1.58 or migrate them before upgrading.
 - About 1,728 DGIdb edges in the current `edges.parquet` point at the placeholder gene `"NULL"`. The builders now
   drop them, so the next rebuild removes them. They don't affect any real gene.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). Data sources keep their own licences and terms of use.
