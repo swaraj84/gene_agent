@@ -1,0 +1,20 @@
+# Core dashboard
+streamlit>=1.35
+pandas>=2.0
+polars>=0.20
+plotly>=5.18
+
+# Data access
+duckdb>=0.10
+requests>=2.31
+python-dotenv>=1.0
+
+# Knowledge graph
+networkx>=3.2
+
+# Single-cell expression (setup scripts only)
+anndata>=0.10
+numpy>=1.26
+
+# Optional — streaming expression from CellxGene Census (Phase 3 feature)
+# cellxgene-census

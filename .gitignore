@@ -1,0 +1,41 @@
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Python bytecode ───────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ── Data — too large for git; rebuilt by setup/ and ingestion/ scripts ────────
+data/
+*.parquet
+*.h5ad
+*.db
+
+# ── Runtime / temp ────────────────────────────────────────────────────────────
+*.log
+# Streamlit: keep the theme config, ignore everything else (e.g. secrets.toml)
+.streamlit/*
+!.streamlit/config.toml
+
+# ── Generated / binary assets ─────────────────────────────────────────────────
+*.png
+*.jpg
+*.jpeg
+
+# ── OS / editors ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ── Distribution / packaging ──────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/

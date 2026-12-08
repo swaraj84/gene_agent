@@ -1,0 +1,35 @@
+name: gene_agent
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+
+  # Core dashboard
+  - streamlit>=1.35
+  - pandas>=2.0
+  - plotly>=5.18
+
+  # Data / numerics
+  - numpy>=1.26
+  - scipy>=1.11
+  - pyarrow>=14.0
+  - h5py>=3.9
+  - zarr>=2.16
+
+  # Bioinformatics
+  - anndata>=0.10
+
+  # Graph / query
+  - duckdb>=0.10
+  - networkx>=3.2
+  - polars>=0.20
+
+  # HTTP + config
+  - requests>=2.31
+  - python-dotenv>=1.0
+
+  - pip:
+      - pyvis              # interactive network visualisation (KG neighbourhood view)
+      - cellxgene-census   # optional: streaming expression from CellxGene Census
